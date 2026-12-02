@@ -244,8 +244,9 @@ function game_sudoku_play($cm, $game, $attempt, $sudoku, $onlyshow, $showsolutio
  * @param stdClass $attempt
  * @param int $numbers
  * @param int $correctquestions
+ * @param string $gamekind Game kind the queries were stored with (sudoku or hiddenpicture).
  */
-function game_sudoku_compute_offsetquestions($sourcemodule, $attempt, &$numbers, &$correctquestions) {
+function game_sudoku_compute_offsetquestions($sourcemodule, $attempt, &$numbers, &$correctquestions, $gamekind = 'sudoku') {
     global $CFG, $DB;
 
     $offsetquestions = [];
@@ -266,7 +267,7 @@ function game_sudoku_compute_offsetquestions($sourcemodule, $attempt, &$numbers,
             $fields .= ',glossaryentryid as id2';
             break;
     }
-    $params = ['attemptid' => $attempt->id, 'gamekind' => 'sudoku'];
+    $params = ['attemptid' => $attempt->id, 'gamekind' => $gamekind];
     if (!($recs = $DB->get_records_select('game_queries', $select, $params, '', $fields))) {
         // Do not silently delete an attempt if its question records are missing.
         throw new moodle_exception('no_questions', 'game');
@@ -767,7 +768,13 @@ function game_sudoku_check_questions($cm, $game, $attempt, $sudoku, $finishattem
 
     $responses = data_submitted();
 
-    $offsetquestions = game_sudoku_compute_offsetquestions($game->sourcemodule, $attempt, $numbers, $correctquestions);
+    $offsetquestions = game_sudoku_compute_offsetquestions(
+        $game->sourcemodule,
+        $attempt,
+        $numbers,
+        $correctquestions,
+        $game->gamekind
+    );
 
     $questionlist = game_sudoku_getquestionlist($offsetquestions);
 
@@ -819,7 +826,13 @@ function game_sudoku_check_glossaryentries($cm, $game, $attempt, $sudoku, $finis
     $responses = data_submitted();
 
     // This function returns offsetentries, numbers, correctquestions.
-    $offsetentries = game_sudoku_compute_offsetquestions($game->sourcemodule, $attempt, $numbers, $correctquestions);
+    $offsetentries = game_sudoku_compute_offsetquestions(
+        $game->sourcemodule,
+        $attempt,
+        $numbers,
+        $correctquestions,
+        $game->gamekind
+    );
 
     $entrieslist = game_sudoku_getquestionlist($offsetentries);
 
