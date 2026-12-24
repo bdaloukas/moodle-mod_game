@@ -240,7 +240,13 @@ function game_hiddenpicture_play($cm, $game, $attempt, $hiddenpicture, $showsolu
     }
 
     // Show picture.
-    $offsetquestions = game_sudoku_compute_offsetquestions($game->sourcemodule, $attempt, $numbers, $correctquestions);
+    $offsetquestions = game_sudoku_compute_offsetquestions(
+        $game->sourcemodule,
+        $attempt,
+        $numbers,
+        $correctquestions,
+        $game->gamekind
+    );
     unset($offsetquestions[0]);
 
     game_hiddenpicture_showhiddenpicture(
