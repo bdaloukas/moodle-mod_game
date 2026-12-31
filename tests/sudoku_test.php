@@ -23,6 +23,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+namespace mod_game;
+
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
@@ -31,7 +33,7 @@ require_once($CFG->dirroot . '/mod/game/sudoku/play.php');
 /**
  * Sudoku game logic tests.
  */
-class mod_game_sudoku_testcase extends advanced_testcase {
+final class sudoku_test extends \advanced_testcase {
     /**
      * The board must contain 81 encoded cells with its declared number of clues.
      */
