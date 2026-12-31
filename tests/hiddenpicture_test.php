@@ -23,12 +23,14 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+namespace mod_game;
+
 defined('MOODLE_INTERNAL') || die();
 
 /**
  * Hidden Picture access control test case.
  */
-class mod_game_hiddenpicture_testcase extends advanced_testcase {
+final class hiddenpicture_test extends \advanced_testcase {
     /**
      * Set up a game with two students and one picture attempt.
      *
@@ -58,12 +60,13 @@ class mod_game_hiddenpicture_testcase extends advanced_testcase {
             'timefinish' => 0,
             'score' => 0,
         ]);
-        $DB->insert_record('game_hiddenpicture', (object)[
+        // The record shares its id with the attempt, so it has to be inserted with a given id.
+        $DB->insert_record_raw('game_hiddenpicture', [
             'id' => $attemptid,
             'correct' => 0,
             'wrong' => 0,
             'found' => 0,
-        ]);
+        ], false, false, true);
         $hash = str_repeat('a', 40);
         $DB->insert_record('game_queries', (object)[
             'attemptid' => $attemptid,
@@ -124,7 +127,7 @@ class mod_game_hiddenpicture_testcase extends advanced_testcase {
         [$game, $cm, $first, $second, $attemptid] = $this->create_picture_attempt();
         $this->setUser($second);
 
-        $this->expectException(moodle_exception::class);
+        $this->expectException(\moodle_exception::class);
         \mod_game\hiddenpicture::get_attachment_hash($cm->id, $attemptid);
     }
 
@@ -145,7 +148,7 @@ class mod_game_hiddenpicture_testcase extends advanced_testcase {
         $othercm = get_coursemodule_from_instance('game', $othergame->id, $course->id);
         $this->setUser($first);
 
-        $this->expectException(moodle_exception::class);
+        $this->expectException(\moodle_exception::class);
         \mod_game\hiddenpicture::get_attachment_hash($othercm->id, $attemptid);
     }
 
